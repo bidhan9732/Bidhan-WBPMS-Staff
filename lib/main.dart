@@ -2,6 +2,28 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const BidhanApp());
 
+// ---------------- Shared data ----------------
+class CertApplication {
+  final String id;
+  final String type;
+  final String name;
+  final String father;
+  final String village;
+  final String mobile;
+  String status;
+  CertApplication({
+    required this.id,
+    required this.type,
+    required this.name,
+    required this.father,
+    required this.village,
+    required this.mobile,
+    this.status = 'Pending',
+  });
+}
+
+final List<CertApplication> certApplications = [];
+
 class BidhanApp extends StatelessWidget {
   const BidhanApp({super.key});
 
@@ -95,206 +117,3 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 16),
                 const Text('Demo: admin / admin123  |  operator / op123',
                     style: TextStyle(color: Colors.grey, fontSize: 12)),
-                const Text('Version V1.2 Demo',
-                    style: TextStyle(color: Colors.grey, fontSize: 12)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ---------------- Dashboard ----------------
-class Feature {
-  final String title;
-  final IconData icon;
-  final MaterialColor color;
-  const Feature(this.title, this.icon, this.color);
-}
-
-class DashboardPage extends StatelessWidget {
-  final String role;
-  const DashboardPage({super.key, required this.role});
-
-  static const List<Feature> _all = [
-    Feature('Application Status', Icons.track_changes, Colors.blue),
-    Feature('Beneficiary Search', Icons.search, Colors.green),
-    Feature('Certificate Services', Icons.workspace_premium, Colors.orange),
-    Feature('Form Download', Icons.download, Colors.purple),
-    Feature('Document Upload', Icons.upload_file, Colors.teal),
-    Feature('Online Application', Icons.edit_document, Colors.red),
-    Feature('Report Generation', Icons.bar_chart, Colors.brown),
-  ];
-
-  Widget _pageFor(Feature f) {
-    switch (f.title) {
-      case 'Application Status':
-        return const StatusPage();
-      case 'Beneficiary Search':
-        return const SearchPage();
-      default:
-        return PlaceholderPage(title: f.title, icon: f.icon);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Operator-এর জন্য Report Generation থাকবে না
-    final items = role == 'Admin'
-        ? _all
-        : _all.where((f) => f.title != 'Report Generation').toList();
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('$role Dashboard'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () => Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(builder: (_) => const LoginPage()),
-            ),
-          ),
-        ],
-      ),
-      body: GridView.count(
-        crossAxisCount: 2,
-        padding: const EdgeInsets.all(16),
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        children: items.map((f) {
-          return InkWell(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => _pageFor(f)),
-            ),
-            child: Card(
-              color: f.color.shade50,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(f.icon, size: 44, color: f.color),
-                  const SizedBox(height: 10),
-                  Text(f.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-// ---------------- Application Status ----------------
-class StatusPage extends StatelessWidget {
-  const StatusPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const data = [
-      ['APP-001', 'Income Certificate', 'Approved'],
-      ['APP-002', 'Residential Certificate', 'Pending'],
-      ['APP-003', 'Caste Certificate', 'In Review'],
-      ['APP-004', 'Trade License', 'Rejected'],
-    ];
-    return Scaffold(
-      appBar: AppBar(title: const Text('Application Status')),
-      body: ListView(
-        children: data
-            .map((d) => ListTile(
-                  leading: const Icon(Icons.description),
-                  title: Text(d[1]),
-                  subtitle: Text(d[0]),
-                  trailing: Chip(label: Text(d[2])),
-                ))
-            .toList(),
-      ),
-    );
-  }
-}
-
-// ---------------- Beneficiary Search ----------------
-class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
-
-  @override
-  State<SearchPage> createState() => _SearchPageState();
-}
-
-class _SearchPageState extends State<SearchPage> {
-  final _all = const [
-    'Rahim Sheikh - Old Age Pension',
-    'Sumita Das - Widow Pension',
-    'Anil Mondal - Lakshmir Bhandar',
-    'Rina Bibi - Kanyashree',
-    'Kartik Bauri - Swasthya Sathi',
-  ];
-  String _q = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final result =
-        _all.where((e) => e.toLowerCase().contains(_q.toLowerCase())).toList();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Beneficiary Search')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              onChanged: (v) => setState(() => _q = v),
-              decoration: const InputDecoration(
-                labelText: 'নাম লিখে খুঁজুন',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              children: result
-                  .map((e) => ListTile(
-                        leading: const Icon(Icons.person),
-                        title: Text(e),
-                      ))
-                  .toList(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------- Placeholder ----------------
-class PlaceholderPage extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const PlaceholderPage({super.key, required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 80, color: Colors.indigo),
-            const SizedBox(height: 16),
-            Text(title,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text('এই ফিচার পরের ভার্সনে আসছে'),
-          ],
-        ),
-      ),
-    );
-  }
-}
